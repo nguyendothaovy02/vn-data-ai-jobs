@@ -1,0 +1,15 @@
+# bí mật
+.env
+.env.*
+*.key
+
+# dữ liệu: mặc định KHÔNG đưa lên git (chỉ giữ thư mục)
+data/*
+!data/.gitkeep
+
+# môi trường
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
