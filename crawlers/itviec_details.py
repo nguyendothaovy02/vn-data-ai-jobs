@@ -9,11 +9,11 @@ from crawlers.itviec import HEADERS, parse_job
 
 URLS = Path("data/raw/itviec_urls.txt")
 OUT = Path("data/raw/itviec.jsonl")
-PAUSE = 3  # giay nghi giua 2 request
+PAUSE = 3  # seconds to wait between requests
 
 
 def load_done():
-    """Cac tin da luu truoc do, de chay lai thi bo qua."""
+    """Jobs already saved, so a re-run skips them."""
     if not OUT.exists():
         return set()
     lines = OUT.read_text(encoding="utf-8").splitlines()
@@ -25,7 +25,7 @@ def main():
     rows = [ln.split("\t") for ln in URLS.read_text(encoding="utf-8").splitlines() if ln.strip()]
     done = load_done()
     todo = [(s, kw) for s, kw in rows if f"https://itviec.com/it-jobs/{s}" not in done]
-    print(f"tong {len(rows)} tin, da co {len(done)}, con {len(todo)} tin can tai")
+    print(f"total {len(rows)} jobs, already saved {len(done)}, {len(todo)} left to download")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("a", encoding="utf-8") as f:
@@ -34,16 +34,16 @@ def main():
             try:
                 r = requests.get(url, headers=HEADERS, timeout=30)
                 if r.status_code in (403, 429):
-                    print(f"Bi chan (ma {r.status_code}) o tin {slug}. DUNG LAI.")
+                    print(f"Blocked (HTTP {r.status_code}) at job {slug}. STOPPING.")
                     break
                 r.raise_for_status()
                 job = parse_job(url, r.text)
             except Exception as e:
-                print("loi", slug, e)
+                print("error", slug, e)
                 time.sleep(PAUSE)
                 continue
             if job is None:
-                print("khong co JobPosting:", slug)
+                print("no JobPosting found:", slug)
             else:
                 job["keyword"] = kw
                 f.write(json.dumps(job, ensure_ascii=False) + "\n")
@@ -51,7 +51,7 @@ def main():
             if i % 10 == 0:
                 print(f"{i}/{len(todo)}")
             time.sleep(PAUSE)
-    print("xong. file:", OUT)
+    print("done. file:", OUT)
 
 
 if __name__ == "__main__":

@@ -1,48 +1,59 @@
-# Thị trường việc làm Data / AI / ML tại Việt Nam
+# Vietnam Data / AI / ML Job Market
 
-Thu thập và phân tích tin tuyển dụng Data / AI / ML trên các trang tuyển dụng
-của Việt Nam, để trả lời: **vị trí nào đang tuyển nhiều, cần kỹ năng gì, người
-mới có cơ hội không, và thị trường thay đổi ra sao.**
+Collect and analyze Data / AI / ML job postings from Vietnamese job boards to
+answer: **which roles are hiring the most, which skills they require, whether
+there is room for newcomers, and how the market is changing.**
 
-> Dữ liệu và code chỉ dùng cho mục đích học tập. Chỉ thu thập từ các trang
-> cho phép (kiểm tra `robots.txt` và điều khoản trước khi crawl).
+> The code and data are for learning purposes only. Data is collected only
+> from sites whose `robots.txt` allows it, and raw postings are never published.
 
-## Phạm vi
+## Scope
 
-- Thị trường: Việt Nam
-- Nguồn: ITviec, TopDev, VietnamWorks, TopCV
-- Nhóm việc: Data Analyst / BI, Data Engineer, Data Scientist, ML Engineer, AI / LLM Engineer
+- Market: Vietnam
+- Sources: ITviec, TopDev, VietnamWorks, TopCV
+- Role groups: Data Analyst / BI, Data Engineer, Data Scientist, ML Engineer, AI / LLM Engineer
 
-## Câu hỏi nghiên cứu
+## Research questions
 
-1. Vị trí Data/AI nào được tuyển nhiều nhất?
-2. Mỗi vị trí cần kỹ năng gì?
-3. Tỉ lệ tin mở cho intern / fresher / junior theo từng vị trí?
-4. Lương, địa điểm, hình thức làm việc?
-5. Thay đổi theo thời gian như thế nào?
+1. Which Data/AI roles are hiring the most?
+2. What skills does each role require?
+3. What share of postings is open to interns / freshers / juniors, per role?
+4. What do salary, location and work mode look like?
+5. How does the market change over time?
 
-## Tiến độ
+## Progress
 
-- [ ] Bước 1: dựng project
-- [ ] Bước 2: kiểm tra robots.txt / điều khoản, chốt nguồn
-- [ ] Bước 3: crawl
-- [ ] Bước 4: bỏ trùng, lấy mô tả đầy đủ
-- [ ] Bước 5: lọc Data/AI, trích xuất kỹ năng
-- [ ] Bước 6: phân loại vai trò, cấp bậc
-- [ ] Bước 7: phân tích và biểu đồ
+- [x] Step 1: set up the project
+- [x] Step 2: check robots.txt / terms of service, choose sources
+- [ ] Step 3: crawl (ITviec done: 159 postings; TopDev, VietnamWorks, TopCV to do)
+- [ ] Step 4: deduplicate, fetch full descriptions
+- [ ] Step 5: filter Data/AI postings, extract skills
+- [ ] Step 6: classify roles and seniority levels
+- [ ] Step 7: analysis and charts
 
-## Cấu trúc
+## Structure
 
 ```
-crawlers/    mỗi nguồn một crawler
-data/        dữ liệu (không đưa lên git)
-notebooks/   phân tích
+crawlers/    one crawler per source
+data/        collected data (not committed to git)
+notebooks/   analysis
 ```
 
-## Chạy
+## Setup
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
+
+## Run the ITviec crawler
+
+```bash
+python -m crawlers.itviec_collect   # collect job URLs by keyword
+python -m crawlers.itviec_details   # fetch and parse each job page
+```
+
+Output goes to `data/raw/` (ignored by git). The crawler is polite: public
+pages only, no login, a 3-second pause between requests, and it stops
+immediately on HTTP 403 / 429.

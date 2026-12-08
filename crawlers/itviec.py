@@ -8,7 +8,7 @@ HEADERS = {"User-Agent": "vn-data-ai-jobs-student-project"}
 
 
 def get_job_posting(html):
-    """Tim khoi JobPosting trong cac khoi ld+json cua trang."""
+    """Find the JobPosting block among the page's ld+json blocks."""
     blocks = re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', html, re.S)
     for b in blocks:
         data = json.loads(b)
@@ -50,8 +50,8 @@ if __name__ == "__main__":
     html = requests.get(url, headers=HEADERS, timeout=30).text
     job = parse_job(url, html)
     if job is None:
-        sys.exit("Khong tim thay JobPosting")
+        sys.exit("JobPosting not found")
     desc = job.pop("description") or ""
     print(json.dumps(job, ensure_ascii=False, indent=2))
-    print("do dai description:", len(desc))
-    print("200 ky tu dau:", desc[:200])
+    print("description length:", len(desc))
+    print("first 200 chars:", desc[:200])
