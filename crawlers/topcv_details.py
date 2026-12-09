@@ -13,6 +13,7 @@ URLS = Path("data/raw/topcv_urls.txt")
 OUT = Path("data/raw/topcv.jsonl")
 PAUSE = 15          # seconds between requests (slower than the other sites)
 MAX_PER_RUN = 500   # one long, slow run; it stops by itself if the site says 429
+MAX_ERRORS_IN_A_ROW = 3
 
 
 def wanted(url, kw):
@@ -43,6 +44,7 @@ def main():
     todo = todo[:MAX_PER_RUN]
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    errors_in_a_row = 0
     with OUT.open("a", encoding="utf-8") as f:
         for i, (url, lastmod, kw) in enumerate(todo, 1):
             try:
@@ -56,8 +58,14 @@ def main():
                 job = parse_job(url, r.text)
             except Exception as e:
                 print("error", url, e)
+                errors_in_a_row += 1
+                if errors_in_a_row >= MAX_ERRORS_IN_A_ROW:
+                    print(f"{MAX_ERRORS_IN_A_ROW} errors in a row "
+                          "(network problem or the site refusing us). STOPPING.")
+                    break
                 time.sleep(PAUSE)
                 continue
+            errors_in_a_row = 0
             if job is None:
                 print("no JobPosting found:", url)
             else:
