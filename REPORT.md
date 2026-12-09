@@ -78,7 +78,7 @@ Ethics and safeguards: public pages only, no login, pauses between requests, cra
 - **Non-random sample.** Each site contributes a different candidate pool, so counts per site are not market shares. TopCV is a **partial sample**: 288 of ~509 candidate postings were fetched before the site returned HTTP 403, at which point collection stopped and was not retried. Mostly random order, but the first ~50 fetches followed sitemap order, a small bias.
 - **Keyword-filtered candidates.** Postings were pre-selected by title keywords, so Data/AI roles with unusual titles may be missed.
 - **Rule-based labels.** A 60-title spot check by one reviewer (titles only) found about 55/60 correct (~92%). There is no independent ground truth, and levels inferred from years of experience are approximate.
-- **Skills by regex.** Skills are counted when mentioned in the posting, which does not mean "required". Two patterns (Java/Scala, Computer Vision) produced false positives and were excluded from the charts.
+- **Skills by regex.** Skills are counted when mentioned in the posting, which does not mean "required". Two skill patterns (Java/Scala, Computer Vision) originally matched unrelated words ("scalable", "CV" as in resume) and were fixed; after the fix they appear in 8% and 9% of postings but are not among the top 14 skills shown.
 - **Salary coverage is only 23%** and skewed towards sites that display it; treat salary figures as indicative.
 - **Small groups.** Data Scientist (12), ML Engineer (4) and some role × level cells have very small n.
 
@@ -86,7 +86,7 @@ Ethics and safeguards: public pages only, no login, pauses between requests, cra
 
 - Monthly re-crawl to measure change over time.
 - Hand-label a random sample of ~50–100 postings to measure classification accuracy properly; try an LLM-based extractor for skills and level.
-- Fix the Java/Scala and Computer Vision regexes; extract work mode.
+- Extract work mode (onsite/hybrid/remote) and check the skill patterns against a hand-labelled sample.
 - Resume TopCV slowly in small batches on another day, within the site's limits.
 
 ## Figures
