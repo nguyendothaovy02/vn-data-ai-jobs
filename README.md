@@ -29,7 +29,7 @@ An exploratory analysis of Data, AI and ML job postings on Vietnamese job boards
 2. **Fetch postings** politely (pauses between requests) and parse structured data (JSON-LD `JobPosting`, or the embedded Next.js data for VietnamWorks).
 3. **Merge and de-duplicate** postings across sites (`build_dataset.py`).
 4. **Classify** role, seniority and skills with transparent rule-based matching.
-5. **Analyse and chart**, then write the report.
+5. **Analyse and chart** (`make_charts.py`), then write the report.
 
 ## Repository layout
 
@@ -38,6 +38,7 @@ crawlers/          one collect + details module per site, plus shared keywords
   <site>_collect.py   gathers candidate job URLs
   <site>_details.py   fetches and parses the postings
 build_dataset.py   merge, de-duplicate, classify -> data/processed/jobs_all.csv
+make_charts.py     reads the CSV, writes figures/*.png and figures/stats.json
 figures/           charts used in the report
 REPORT.md          findings, method and limitations
 data/              raw and processed data (not committed, see below)
@@ -45,7 +46,11 @@ data/              raw and processed data (not committed, see below)
 
 ## How to run
 
+Run everything from the project root, in a virtual environment:
+
 ```
+python -m pip install -r requirements.txt
+
 python -m crawlers.itviec_collect
 python -m crawlers.itviec_details
 python -m crawlers.topdev_collect
@@ -54,10 +59,10 @@ python -m crawlers.vietnamworks_collect
 python -m crawlers.vietnamworks_details
 python -m crawlers.topcv_collect
 python -m crawlers.topcv_details
-python build_dataset.py
-```
 
-Run from the project root. Use a virtual environment and install the packages the crawlers import (e.g. `python -m pip install requests beautifulsoup4`).
+python build_dataset.py
+python make_charts.py
+```
 
 ## Ethics and data
 
