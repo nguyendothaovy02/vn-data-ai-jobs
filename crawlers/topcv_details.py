@@ -11,8 +11,8 @@ from crawlers.topcv import parse_job
 
 URLS = Path("data/raw/topcv_urls.txt")
 OUT = Path("data/raw/topcv.jsonl")
-PAUSE = 10          # seconds between requests (slower than the other sites)
-MAX_PER_RUN = 40    # small batch per run; run again another day for more
+PAUSE = 15          # seconds between requests (slower than the other sites)
+MAX_PER_RUN = 500   # one long, slow run; it stops by itself if the site says 429
 
 
 def wanted(url, kw):
