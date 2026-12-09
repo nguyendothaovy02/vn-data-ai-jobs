@@ -130,9 +130,9 @@ SKILLS = {
     "Docker/K8s": r"docker|kubernetes|\bk8s\b", "Git": r"\bgit\b", "ETL": r"\betl\b|\belt\b",
     "TensorFlow": r"tensorflow", "PyTorch": r"pytorch", "scikit-learn": r"scikit|sklearn",
     "Pandas/NumPy": r"pandas|numpy", "NLP": r"\bnlp\b|natural language", "LLM": r"\bllms?\b|large language",
-    "RAG": r"\brag\b|retrieval", "LangChain": r"langchain|llamaindex", "Computer Vision": r"computer vision|opencv|\bcv\b",
+    "RAG": r"\brag\b|retrieval", "LangChain": r"langchain|llamaindex", "Computer Vision": r"computer vision|opencv",
     "MLOps": r"mlops|mlflow|kubeflow", "Statistics": r"statistic|thong ke", "SAS": r"\bsas\b",
-    "Java/Scala": r"\bjava\b|scala", "NoSQL": r"mongodb|cassandra|elasticsearch|redis",
+    "Java/Scala": r"\bjava\b|\bscala\b", "NoSQL": r"mongodb|cassandra|elasticsearch|redis",
 }
 SKILLS = {k: re.compile(v) for k, v in SKILLS.items()}
 
