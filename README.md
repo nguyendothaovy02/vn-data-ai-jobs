@@ -1,59 +1,88 @@
 # Vietnam Data / AI / ML Job Market
 
-Collect and analyze Data / AI / ML job postings from Vietnamese job boards to
-answer: **which roles are hiring the most, which skills they require, whether
-there is room for newcomers, and how the market is changing.**
+An exploratory analysis of Data, AI and ML job postings on Vietnamese job boards (ITviec, TopDev, VietnamWorks, TopCV), December 2026 snapshot.
 
-> The code and data are for learning purposes only. Data is collected only
-> from sites whose `robots.txt` allows it, and raw postings are never published.
+**Full write-up: [REPORT.md](REPORT.md)**
 
-## Scope
+## Key findings (240 Data/AI postings)
 
-- Market: Vietnam
-- Sources: ITviec, TopDev, VietnamWorks, TopCV
-- Role groups: Data Analyst / BI, Data Engineer, Data Scientist, ML Engineer, AI / LLM Engineer
+- **AI / LLM engineering is the largest group** (32% of postings), ahead of Data Engineer (21%) and Data Analyst (20%). "Data Scientist" titles are rare (5%).
+- **Python (65%) and SQL (59%)** are the common core; Power BI stands out for analyst/BI roles, Spark/ETL for data engineering, LLM/RAG for AI roles.
+- **Only ~15% of postings are open to intern/fresher/junior** candidates.
+- **Banks and finance employers post 25% of the roles** (MB Bank alone: 19).
+- **Salary is shown in only 23% of postings**; where shown, the median posted range is about 20–30 million VND/month.
+
+![Postings by role](figures/01_roles.png)
+![Skills by role](figures/03_skills.png)
 
 ## Research questions
 
-1. Which Data/AI roles are hiring the most?
-2. What skills does each role require?
-3. What share of postings is open to interns / freshers / juniors, per role?
-4. What do salary, location and work mode look like?
-5. How does the market change over time?
+1. Which Data/AI roles hire the most?
+2. Which skills does each role ask for?
+3. How many postings are open to entry-level candidates, per role?
+4. What do salary, location and employer type look like?
+5. How does this change over time? *(not answered: this is a single snapshot)*
+
+## Pipeline
+
+1. **Collect URLs** from each site's public sitemap or listing pages, filtered by title keywords (`crawlers/keywords.py`).
+2. **Fetch postings** politely (pauses between requests) and parse structured data (JSON-LD `JobPosting`, or the embedded Next.js data for VietnamWorks).
+3. **Merge and de-duplicate** postings across sites (`build_dataset.py`).
+4. **Classify** role, seniority and skills with transparent rule-based matching.
+5. **Analyse and chart**, then write the report.
+
+## Repository layout
+
+```
+crawlers/          one collect + details module per site, plus shared keywords
+  <site>_collect.py   gathers candidate job URLs
+  <site>_details.py   fetches and parses the postings
+build_dataset.py   merge, de-duplicate, classify -> data/processed/jobs_all.csv
+figures/           charts used in the report
+REPORT.md          findings, method and limitations
+data/              raw and processed data (not committed, see below)
+```
+
+## How to run
+
+```
+python -m crawlers.itviec_collect
+python -m crawlers.itviec_details
+python -m crawlers.topdev_collect
+python -m crawlers.topdev_details
+python -m crawlers.vietnamworks_collect
+python -m crawlers.vietnamworks_details
+python -m crawlers.topcv_collect
+python -m crawlers.topcv_details
+python build_dataset.py
+```
+
+Run from the project root. Use a virtual environment and install the packages the crawlers import (e.g. `python -m pip install requests beautifulsoup4`).
+
+## Ethics and data
+
+- Public pages only, no login, pauses between requests.
+- Crawling stops on HTTP 403/429 or repeated connection errors; no attempt is made to evade blocking.
+- Raw job descriptions are **not** published; `data/` is git-ignored.
+- Non-commercial, educational use. Check each site's terms before reusing the code.
+
+## Limitations
+
+- Snapshot of live postings, not a time series.
+- Not a random sample. TopCV is a partial sample (288 of ~509 candidate postings) because collection was stopped when the site returned HTTP 403.
+- Postings were pre-selected by title keywords, so unusual titles may be missed.
+- Role, level and skill labels are rule-based (about 92% correct on a 60-title spot check by one reviewer).
+- Salary is shown in only 23% of postings.
+
+See [REPORT.md](REPORT.md) for details.
 
 ## Progress
 
-- [x] Step 1: set up the project
-- [x] Step 2: check robots.txt / terms of service, choose sources
-- [ ] Step 3: crawl (ITviec done: 159 postings; TopDev, VietnamWorks, TopCV to do)
-- [ ] Step 4: deduplicate, fetch full descriptions
-- [ ] Step 5: filter Data/AI postings, extract skills
-- [ ] Step 6: classify roles and seniority levels
-- [ ] Step 7: analysis and charts
-
-## Structure
-
-```
-crawlers/    one crawler per source
-data/        collected data (not committed to git)
-notebooks/   analysis
-```
-
-## Setup
-
-```bash
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-python -m pip install -r requirements.txt
-```
-
-## Run the ITviec crawler
-
-```bash
-python -m crawlers.itviec_collect   # collect job URLs by keyword
-python -m crawlers.itviec_details   # fetch and parse each job page
-```
-
-Output goes to `data/raw/` (ignored by git). The crawler is polite: public
-pages only, no login, a 3-second pause between requests, and it stops
-immediately on HTTP 403 / 429.
+- [x] Define research questions
+- [x] Choose sources and collection method
+- [x] Collect postings from ITviec, TopDev, VietnamWorks and TopCV (TopCV partial)
+- [x] Merge, de-duplicate and classify
+- [x] Charts and report
+- [ ] Monthly re-crawl to measure change over time
+- [ ] Hand-labelled validation sample
+- [ ] Resume TopCV collection slowly on another day
