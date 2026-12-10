@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 CSV = "data/processed/jobs_all.csv"  # run from the project root after build_dataset.py
 OUT = "figures"
 
-# ---- design tokens (light mode) ----
+# ---- design tokens (reference palette, light mode) ----
 SURFACE, INK, INK2, GRID = "#ffffff", "#191919", "#666666", "#e8e8e8"
 BLUE = "#257de0"
 RAMP = {"Intern": "#84b9f3", "Fresher/Junior": "#519ced", "Mid (1-3y)": "#257de0",
@@ -101,10 +101,11 @@ ax.set_yticks(y, [f"{r}  (n={ns[r]})" for r in rows])
 ax.set_xlim(0, 1)
 ax.set_xticks([0, .25, .5, .75, 1], ["0%", "25%", "50%", "75%", "100%"])
 clean_axes(ax, "none")
+# legend
 handles = [plt.Rectangle((0, 0), 1, 1, color=RAMP[l]) for l in lv_order]
 ax.legend(handles, lv_order, ncol=6, loc="upper center", bbox_to_anchor=(0.45, -0.07), frameon=False,
           fontsize=8.5, handlelength=1, columnspacing=1.2)
-title(fig, "Only ~1 in 6 Data/AI postings is open to interns or juniors",
+title(fig, "Only about 1 in 7 Data/AI postings is open to interns or juniors",
       "Seniority mix by role (share of postings). Level comes from title keywords, then years of experience.")
 fig.subplots_adjust(top=0.80, left=0.30, right=0.97, bottom=0.17)
 save(fig, "02_levels.png")
@@ -116,12 +117,14 @@ stats["level_counts"] = d.level.value_counts().to_dict()
 # ---------------- 3. skills heatmap ----------------
 sk_cols = d.skills.str.split(";")
 allc = Counter(s for x in sk_cols for s in x if s)
-top = [s for s, _ in allc.most_common(14)]
+UNRELIABLE = set()
+top = [s for s, _ in allc.most_common(20) if s not in UNRELIABLE][:14]
 hm = pd.DataFrame({r: [d[d.role == r].skills.map(lambda t: s in t.split(";")).mean() for s in top]
                    for r in main_roles}, index=top)
 SHORT = {"AI / LLM Engineer": "AI / LLM\nEngineer", "Data Engineer": "Data\nEngineer", "Data Analyst": "Data\nAnalyst", "BI / Reporting": "BI /\nReporting", "MLOps / Data Governance": "MLOps /\nGovernance", "Data Scientist": "Data\nScientist"}
 fig, ax = plt.subplots(figsize=(8.6, 6.2))
 vals = hm.values
+cmap = matplotlib.colors.ListedColormap(SEQ[1:])
 im = ax.imshow(vals, cmap=matplotlib.colors.LinearSegmentedColormap.from_list("b", SEQ), vmin=0, vmax=1, aspect="auto")
 for i in range(vals.shape[0]):
     for j in range(vals.shape[1]):
@@ -167,7 +170,7 @@ ax.set_yticks(y, [f"{r}  (n={n})" for r, n, *_ in sr])
 ax.set_xlim(0, max(s[3] for s in sr) * 1.3)
 clean_axes(ax)
 ax.set_xlabel("million VND / month (median of posted minimum → median of posted maximum)")
-title(fig, "Where pay is shown, typical ranges are ~18–30M VND/month",
+title(fig, "Where pay is shown, typical ranges are ~18–34M VND/month",
       f"Only {len(sal)} of {N} postings ({len(sal) / N:.0%}) show a salary — read as indicative, not representative")
 fig.subplots_adjust(top=0.78, left=0.30, right=0.97, bottom=0.17)
 save(fig, "04_salary.png")
@@ -179,7 +182,7 @@ fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), gridspec_kw={"width_ratios": [1
 rg = d.region.value_counts().reindex(["Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Other"]).dropna()
 rg_lab = {"Other": "Other / unknown"}
 sc = d.site.value_counts()
-site_lab = {"vietnamworks": "VietnamWorks", "topcv": "TopCV (sample)", "itviec": "ITviec", "topdev": "TopDev"}
+site_lab = {"vietnamworks": "VietnamWorks", "topcv": "TopCV", "itviec": "ITviec", "topdev": "TopDev"}
 for ax, ser, labs, head in ((axes[0], rg, rg_lab, "City"), (axes[1], sc, site_lab, "Source")):
     y = np.arange(len(ser))[::-1]
     ax.barh(y, ser.values, height=0.55, color=BLUE)
@@ -203,7 +206,7 @@ BRAND = [(r"mbbank|mb bank|quan doi", "MB Bank"), (r"vpbank|thinh vuong", "VPBan
          (r"tpbank|tien phong", "TPBank"), (r"sfinance", "SFinance"), (r"\bssi\b|chung khoan ssi", "SSI Securities"),
          (r"techcombank|ky thuong", "Techcombank"), (r"mcredit", "MCredit"), (r"vnpt", "VNPT"),
          (r"fpt software", "FPT Software"), (r"kiotviet", "KiotViet"), (r"vietnampost|buu dien", "Vietnam Post"),
-         (r"antsomi", "Antsomi"), (r"crossian", "Crossian")]
+         (r"antsomi", "Antsomi"), (r"crossian", "Crossian"), (r"\bhpt\b", "HPT")]
 def brand(c):
     n = norm(c)
     for pat, b in BRAND:
@@ -236,6 +239,5 @@ title(fig, f"Banks hire the most Data/AI talent in this sample — MB Bank alone
 fig.subplots_adjust(top=0.80, left=0.27, right=0.97, bottom=0.12)
 save(fig, "06_employers.png")
 stats["top_employers"] = ec.to_dict()
-json.dump(stats, open(f"{OUT}/stats.json", "w"), ensure_ascii=False, indent=1,
-          default=lambda o: o.item() if hasattr(o, "item") else str(o))
-print("saved charts and stats.json to", OUT)
+json.dump(stats, open(f"{OUT}/stats.json", "w"), ensure_ascii=False, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+print(json.dumps(stats, ensure_ascii=False, indent=1, default=str)[:4500])

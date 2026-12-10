@@ -4,13 +4,13 @@ An exploratory analysis of Data, AI and ML job postings on Vietnamese job boards
 
 **Full write-up: [REPORT.md](REPORT.md)**
 
-## Key findings (240 Data/AI postings)
+## Key findings (289 Data/AI postings)
 
-- **AI / LLM engineering is the largest group** (32% of postings), ahead of Data Engineer (21%) and Data Analyst (20%). "Data Scientist" titles are rare (5%).
-- **Python (65%) and SQL (59%)** are the common core; Power BI stands out for analyst/BI roles, Spark/ETL for data engineering, LLM/RAG for AI roles.
-- **Only ~15% of postings are open to intern/fresher/junior** candidates.
-- **Banks and finance employers post 25% of the roles** (MB Bank alone: 19).
-- **Salary is shown in only 23% of postings**; where shown, the median posted range is about 20–30 million VND/month.
+- **AI / LLM engineering is the largest group** (33% of postings), ahead of Data Engineer (23%) and Data Analyst (20%). "Data Scientist" titles are rare (5%).
+- **Python (67%) and SQL (60%)** are the common core; Power BI stands out for analyst/BI roles, Spark/ETL for data engineering, LLM/RAG for AI roles.
+- **Only ~14% of postings are open to intern/fresher/junior** candidates.
+- **Banks and finance employers post 22% of the roles** (MB Bank alone: 19).
+- **Salary is shown in only 28% of postings**; where shown, the median posted range is about 20–30 million VND/month.
 
 ![Postings by role](figures/01_roles.png)
 ![Skills by role](figures/03_skills.png)
@@ -66,18 +66,18 @@ python make_charts.py
 
 ## Ethics and data
 
-- Public pages only, no login, pauses between requests.
-- Crawling stops on HTTP 403/429 or repeated connection errors; no attempt is made to evade blocking.
+- Public pages only, no login, pauses between requests (30 seconds on TopCV).
+- Crawling stops on HTTP 403/429 or repeated connection errors; no attempt is made to evade blocking (no VPN, proxy or identity rotation).
 - Raw job descriptions are **not** published; `data/` is git-ignored.
 - Non-commercial, educational use. Check each site's terms before reusing the code.
 
 ## Limitations
 
 - Snapshot of live postings, not a time series.
-- Not a random sample. TopCV is a partial sample (288 of ~509 candidate postings) because collection was stopped when the site returned HTTP 403.
+- Not a random sample. Each site contributes a different candidate pool, and TopCV is the largest source (38%).
 - Postings were pre-selected by title keywords, so unusual titles may be missed.
-- Role, level and skill labels are rule-based (about 92% correct on a 60-title spot check by one reviewer).
-- Salary is shown in only 23% of postings.
+- Role, level and skill labels are rule-based (about 92% correct on an earlier 60-title spot check by one reviewer).
+- Salary is shown in only 28% of postings; work mode was not extracted.
 
 See [REPORT.md](REPORT.md) for details.
 
@@ -85,9 +85,9 @@ See [REPORT.md](REPORT.md) for details.
 
 - [x] Define research questions
 - [x] Choose sources and collection method
-- [x] Collect postings from ITviec, TopDev, VietnamWorks and TopCV (TopCV partial)
+- [x] Collect postings from ITviec, TopDev, VietnamWorks and TopCV
 - [x] Merge, de-duplicate and classify
 - [x] Charts and report
+- [ ] Extract work mode (onsite / hybrid / remote)
 - [ ] Monthly re-crawl to measure change over time
 - [ ] Hand-labelled validation sample
-- [ ] Resume TopCV collection slowly on another day
